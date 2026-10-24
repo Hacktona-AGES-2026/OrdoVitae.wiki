@@ -1,14 +1,15 @@
 # Time e Processo
 
-## Time
+## Equipe Bagre
 
 | Pessoa | Frente principal |
 |---|---|
 | **Enzo Picoli** | Estrutura do banco SQLite do dataset (PR #1) |
-| **Francisco Rotilli** | Motor de priorização, spikes de calibração, observação como evento |
+| **Francisco Rotilli** | Motor de priorização, spikes de calibração, observação como evento, simulador, API REST, justificativa comparativa e redator LLM |
 | **Rodrigo Schmitt de Almeida** | Normalização e carga do dataset, extração de achados (regras + LLM) e motor de decisão compartilhada |
 | **Nícolas Vargas** | Serviço, infra (banco do sistema) e API |
-| **Paulo Renato Oliveira** e **Stu** | Front-end |
+| **Paulo Renato Oliveira** e **Stu** | Front-end e integração do front com a API |
+| **Vitor Venturini** | Apresentação e roteiro do pitch (`docs/apresentacao`) |
 
 ## Como trabalhamos
 
@@ -29,9 +30,13 @@
 | 06:02 | Banco SQLite do dataset e normalização | #1 `sqlite_db` |
 | 08:34 | Motor de achados e extração por regras | #3 `motor/extracao` |
 | 08:51–09:26 | Demo da extração, extração com LLM, negações clínicas | (na `main`) |
+| 10:01 | Extração com LLM (DeepSeek) executada sobre todo o dataset | (na `teste-llm`, incorporada ao #8) |
 | 10:39 | Mockup do front-end | (na `main`) |
 | 14:10 | Motor: OrdoScore, score de risco, fila sem agrupar por classe, HbA1c como alerta | #2 `feat/motor` |
 | 14:25 | Observação chega como evento | #5 `feat/observacao-evento` |
 | 15:12 | Serviço, infra SQLAlchemy e API FastAPI (5 commits, um por camada) | #6 `feat/backend` |
 | 15:31 | Motor de decisão compartilhada e adesão | #7 `tomada-decisao-compar` |
-| — | Teste de LLM (em aberto) | #4 `teste-llm` |
+| 16:44 | Simulador no backend e trava com o critério do verificador | #8 `feat/simulador` |
+| 17:02 | Front integrado ao simulador, aprovação na lista, decisão compartilhada | #10 `feat/front-simulacao` |
+| 17:46 | API REST paginada, justificativa comparativa redigida por LLM | #9 `feat/justificativa-comparativa` |
+| 17:57 | Apresentação e roteiro do pitch | (na `main`) |

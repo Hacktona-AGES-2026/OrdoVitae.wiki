@@ -2,17 +2,20 @@
 
 ## Suíte automatizada
 
-**89 testes** (`unittest`, sem dependências além do `requirements.txt`), de dentro de `backend/`:
+**104 testes** (`unittest`, sem dependências além do `requirements.txt`), de dentro de `backend/`:
 
 | Arquivo | Testes | O que garante |
 |---|---|---|
-| `test_motor.py` | 24 | pisos de classe, sem contagem dupla, decaimento, risco, ordenação, trava da regra de ouro, prévia de posição |
+| `test_motor.py` | 24 | pisos de classe, sem contagem dupla, decaimento, risco, ordenação, trava da regra de ouro, prévia de posição e comparação |
 | `test_extracao.py` | 12 | regras de CID, dor, limitação, alarme com negação, eventos, observação como evento, achados de LLM |
-| `test_servico.py` | 24 | **uma regra de negócio por teste** (classe provisória, substituição, idempotência, saídas, duplicata, rejeição, aprovação automática, alertas, foto diária, exportação) |
-| `test_infra.py` | 11 | **teste de contrato** — a mesma bateria roda contra os repositórios em memória e contra o SQLite; conversores ida e volta; redator LLM caindo no template |
-| `test_api.py` | 3 | fluxo pelas rotas, camelCase, códigos 404/409/422 |
+| `test_servico.py` | 26 | **uma regra de negócio por teste** (classe provisória, substituição, idempotência, saídas, duplicata, rejeição, aprovação automática, alertas, foto diária, exportação) |
+| `test_infra.py` | 13 | **teste de contrato** — a mesma bateria roda contra os repositórios em memória e contra o SQLite; conversores ida e volta; redator LLM caindo no template |
+| `test_api.py` | 6 | fluxo simulador + regulador pelas rotas, coleções paginadas, datas com foto, decisão compartilhada, aprovação automática, erros 404/409/422 |
+| `test_simulador.py` | 8 | observação chega como evento, nenhum evento chega antes de acontecer, ordem dentro do dia, achados de LLM anexados, dia zero, avanço rápido que restaura a aprovação automática, rotas só existem com `SIMULADOR=1` |
 | `test_motor_secundario.py` | 6 | cenários de adesão, preferência e conflito clínico |
 | `test_ponta_a_ponta.py` | 1 | o dataset inteiro pelo serviço → CSV → **verificador oficial** (opt-in, `ORDO_E2E=1`) |
+
+(A soma por arquivo é 96; o total roda 104 porque os testes de contrato rodam duas vezes.)
 
 **Teste de contrato:** os testes do serviço usam repositórios em memória (`tests/fakes.py`). Para isso
 não esconder bugs, a mesma bateria roda contra os fakes e contra o banco real — se as duas passam, os
@@ -25,7 +28,7 @@ verificado por `verificar_fila_priorizada.py` (o verificador oficial do desafio)
 
 ```
 RESULTADO: OK — regra de ouro respeitada e formato válido
-- posição mediana dos oncológicos: 225 de 895
+- posição mediana dos oncológicos: 226 de 895
 - oncológicos no primeiro terço: 82%
 - pacientes com PS/internação nos últimos 180 dias na primeira metade: 100%
 - pacientes sem urgência clínica no último terço: 90%

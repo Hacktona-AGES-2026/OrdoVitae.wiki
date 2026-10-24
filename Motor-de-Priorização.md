@@ -10,7 +10,7 @@ Não lê texto, não chama LLM e não acessa banco.
 | `avaliacao.py` | Achados de **uma** solicitação → gravidade, deterioração, chance de piora, classe SWALIS, estado clínico |
 | `risco.py` | ASA do paciente × risco do procedimento → score de risco |
 | `decisor.py` | Estado aprovado × avaliação nova → sugestões com justificativa |
-| `fila.py` | Score final, ordenação, trava da regra de ouro, prévia de posição, alertas |
+| `fila.py` | Score final decomposto, ordenação, trava da regra de ouro, prévia de posição e comparação com vizinhos |
 
 ## 1. Pontos clínicos
 
@@ -67,6 +67,18 @@ score de risco (0–1)   = [nível(ASA) + nível(procedimento)] / 2
 score final            = score clínico × (1 − 0,2 · risco)
 ```
 
+**Score decomposto.** O score final é exatamente a soma de quatro partes, que a API devolve em
+`componentes` e o front mostra lado a lado:
+
+| Parte | Máximo | O que mede |
+|---|---|---|
+| `estado` | 44 pontos | quão doente o paciente está hoje (pontos + chance de piora) |
+| `classe` | 40 pontos | urgência da classe SWALIS |
+| `espera` | 16 pontos | tempo na fila, ponderado pela classe |
+| `risco` | até −20% do total | desconto pelo risco cirúrgico (valor negativo) |
+
+Exemplo: score clínico 63,2 com risco 0,25 → desconto de 5% → score final 60,0.
+
 - **A classe é parâmetro, não grupo:** a fila não é ordenada "primeiro A1, depois A2…"; a classe entra
   no score com peso dobrado. Um paciente B que está piorando pode passar um A2 estável.
 - **A espera anda sozinha** e pesa mais nas classes urgentes (de 30% do peso na D a 100% na A1).
@@ -82,7 +94,8 @@ score final ↓ → data de entrada ↑ → solicitacao_id   e depois   trava da
 ```
 
 **Trava da regra de ouro:** depois de ordenar, todo oncológico (pelo CID) que estiver abaixo do primeiro
-paciente sem urgência clínica é movido para cima dele. Com os pisos e o peso da classe, a trava quase
+paciente sem urgência clínica é movido para cima dele. "Sem urgência" usa **exatamente o critério do
+verificador oficial** (ver [Serviço e Regras de Negócio](Serviço-e-Regras-de-Negócio#trava-da-regra-de-ouro-e-sem-urgência)). Com os pisos e o peso da classe, a trava quase
 nunca precisa agir (a spike mostrou 4 de 177 oncológicos dependendo dela, contra 100 sem o
 parâmetro de classe) — ela existe para proteger contra pesos mal calibrados ou aprovações erradas.
 
@@ -105,3 +118,18 @@ score final ≥ 85.
   deterioração, chance de piora, e cada achado com data, referência e trecho.
 - `prever_posicoes` calcula a **prévia** "posição de → para" de cada sugestão como se só ela fosse
   aprovada.
+
+## 6. Justificativa comparativa
+
+Além do "por que mudou", a sugestão explica **por que o paciente fica naquela posição**
+(`fila._comparar`):
+
+- `ultrapassados`: quantos pacientes ele passa à frente (subindo) ou quantos passam à frente dele
+  (descendo);
+- `comparacao`: os 3 vizinhos mais próximos, cada um com o score decomposto;
+- `justificativaComparativa`: a parte do score que faz a diferença com quem fica logo abaixo (ou acima).
+  Exemplo: *"Passa à frente de 194 paciente(s). Logo abaixo fica SOL-… (classe B, score 41,3): a
+  diferença está no estado clínico (+12,4 pontos)."*
+
+Esse texto e os achados viram a **explicação** curta exibida ao lado do botão Aprovar — redigida por LLM
+quando configurado, sempre a partir só desses fatos (ver [Serviço e Regras de Negócio](Serviço-e-Regras-de-Negócio#justificativa-para-o-regulador)).

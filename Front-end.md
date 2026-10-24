@@ -2,8 +2,9 @@
 
 Código: `frontend/` · README detalhado: [`frontend/README.md`](../blob/main/frontend/README.md)
 
-Painel da fila cirúrgica priorizada: **30 dias de fila**, recalculada dia a dia, com um **player** para
-avançar no tempo, o **resumo do que mudou em cada dia** e o **detalhe de cada solicitação**.
+Painel do **médico regulador**. Mostra a **linha do tempo** da fila (uma foto por dia, guardada pelo
+backend), o que mudou em cada dia, as **sugestões do motor para aprovar ou rejeitar** e a **ficha
+completa** de cada solicitação. Consome a [API](API) — não há mais dados mockados no front.
 
 ## Stack
 
@@ -11,44 +12,57 @@ avançar no tempo, o **resumo do que mudou em cada dia** e o **detalhe de cada s
 |---|---|
 | Build / dev server | Vite |
 | UI | React 19 + TypeScript |
+| Dados do servidor | TanStack Query (cache, pré-carregamento, mutações) |
 | Estilo | Tailwind CSS v4 |
 | Componentes | shadcn/ui (sobre Base UI) |
 | Gráficos | Recharts |
 | Ícones | lucide-react |
 | Lint | oxlint |
 
-## Telas e interações
+## O que a tela faz
 
-- **Player** flutuante: dia atual, play/pausa, velocidade, slider. Atalhos: espaço (play/pausa),
-  ← / → (dia anterior/próximo).
-- **Resumo do dia** (`feed-dia`): subidas de posição (com botão de aprovar), eventos, entradas e saídas.
-- **Fila** em lista (15 por página) ou em cards (24 por página), com filtros por faixa, classe SWALIS e
-  prazo (no prazo / fora do prazo).
-- **Detalhe da solicitação** em modal.
-- Tema claro/escuro.
+- **Linha do tempo com player:** navega pelos dias com foto, com play/pausa e velocidade. No último dia,
+  o play (ou **"Simular +1 dia"**) avança a simulação: o backend recebe as chegadas do dia seguinte e
+  fotografa a fila.
+- **Chave "Aprovação automática"** no cabeçalho: desligada, as sugestões do motor ficam pendentes para o
+  regulador.
+- **Resumo do dia:** sugestões do motor e os saltos na fila (5 posições ou mais).
+- **Aprovar na lista:** o card com sugestão pendente ganha borda âmbar e um bloco com tipo, classe de → para,
+  prévia de posição, motivos e a explicação, com **Aprovar** e **Rejeitar** (comentário obrigatório).
+- **Card do paciente:** posição, score **clínico** e de **risco** lado a lado, flag **CRÍTICO** em vermelho e
+  faixa cinza-azulada quando há `DADOS_INSUFICIENTES`. Os cards **se movem animados** quando o dia muda ou
+  uma aprovação reordena a fila.
+- **Ficha (modal):** scores, histórico de posição, achados com evidência, dados e sugestões. No topo, o
+  **card roxo da decisão compartilhada**, com o aviso de apoio de LLM. Vista num dia passado, o que
+  aconteceu depois daquele dia aparece esmaecido.
+- Lista (15 por página) ou cards (24 por página), tema claro/escuro e link para baixar o
+  `fila_priorizada.csv`.
+- **Estados de erro próprios:** API fora do ar, simulação vazia, dia sem foto e erro genérico.
 
-## Estado atual: dados mock
+## Como fala com a API
 
-> O front **ainda não consome a API**. Os dados vêm de `src/data/fila-30dias.json` e a priorização é
-> recalculada no navegador por `src/lib/priorizacao.ts`, uma cópia temporária com regras próprias
-> (faixa 1–5 → classe → índice 0–100). Essas regras **não são as do motor do backend** — o lugar
-> definitivo delas é a API.
+Regra de dependência: **componentes → `lib/apresentacao` e `api/consultas` → `api/cliente` → backend**.
+Componentes não chamam `fetch`.
 
-A aprovação de subidas (`src/lib/aprovacoes.ts`) é um stub: hoje tudo nasce aprovado.
-
-## Integração com a API (próximo passo)
-
-| No front hoje | Na API |
+| Tela | Rota |
 |---|---|
-| `diasFila: DiaFila[]` calculado no navegador | `GET /fila?data=…` (um dia por chamada; fotos diárias guardadas pelo `avancar_dia`) |
-| `ItemFila.posicao`, `posicaoAnterior`, `classe`, `score`, `diasEmFila`, `prazo`, `alemDoPrazo` | **mesmos nomes** no JSON da API |
-| `ItemFila.idx` (número) | `solicitacaoId` (texto, ex.: `SOL-2025-00048`) |
-| `faixa` (1–5) e `gravidade` | não existem na API; ela traz `oncologico`, `provisorio`, `critico`, `risco`, `scoreClinico` |
-| Detalhe da solicitação | `GET /solicitacoes/{sid}` — com achados, evidência e histórico de posição |
-| `useAprovacoes()` / subidas | `GET /sugestoes?status=pendente`, `POST /sugestoes/{id}/aprovar` · `/rejeitar` |
-| Decisão compartilhada no modal | `src/data/decisao-compartilhada.json`, gerado por [`gerar_decisao_compartilhada.py`](Decisão-Compartilhada) |
+| "Hoje" e chave de aprovação automática | `GET /simulacao` · `PATCH /simulacao {autoAprovar}` |
+| Dias da linha do tempo | `GET /simulacao/datas` |
+| Simular +1 dia | `PATCH /simulacao {avancarDias: 1}` |
+| Fila do dia (viva ou foto) | `GET /fila?data=&limite=&offset=` |
+| Ficha | `GET /solicitacoes/{sid}` |
+| Decisão compartilhada | `GET /solicitacoes/{sid}/decisao-compartilhada` |
+| Sugestões do dia e pendentes | `GET /sugestoes?criadaEm=` · `GET /sugestoes?status=pendente` |
+| Aprovar / Rejeitar | `PATCH /sugestoes/{id} {status, comentario?}` |
+| Alertas | `GET /alertas` |
+| Baixar CSV | `GET /fila.csv` |
 
-O CORS da API já libera `http://localhost:5173` (o dev server do Vite).
+**Cache (TanStack Query):** foto de dia passado nunca expira (é imutável); fila de hoje, 30 s; ficha,
+5 min (invalidada ao decidir); sugestões, 1 min. O player **pré-carrega os 3 dias seguintes** e só avança
+quando o próximo dia chegou, para a reprodução não travar esperando a rede.
+
+**Tratamento dos dados:** a ficha traz a linha crua do CSV; `lib/apresentacao.ts` normaliza idade e dor
+em número, CID com ponto (`K409` → `K40.9`) e município em caixa de título.
 
 ## Como rodar
 
@@ -56,6 +70,7 @@ O CORS da API já libera `http://localhost:5173` (o dev server do Vite).
 cd frontend
 npm install
 npm run dev     # http://localhost:5173
-npm run build   # type-check + build de produção
-npm run lint
 ```
+
+A URL da API vem de `VITE_API_URL` (padrão `http://localhost:8000`; ver `frontend/.env.example`). Para ter
+dados na tela, suba a API com o simulador — passo a passo em [Como Rodar](Como-Rodar).

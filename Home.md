@@ -1,6 +1,6 @@
 # OrdoVitae
 
-**Priorização inteligente da fila cirúrgica do SUS.** O OrdoVitae responde à pergunta do Desafio 1 da
+**Priorização inteligente da fila cirúrgica do SUS.** Projeto da equipe **Bagre** para o Desafio 1 da
 9ª Hackatona de Engenharia de Software (Fin-x · PUCRS · Hospital São Lucas):
 
 > Quem deve operar primeiro — e como você defende essa resposta?
@@ -18,7 +18,8 @@ prioridade com a evidência citada, e deixa a **decisão final com o médico reg
 | **Motor** | Transforma achados em classe SWALIS, score clínico, score de risco e uma sugestão para o regulador. |
 | **Serviço** | Aplica as regras de negócio: classe provisória, aprovação, saídas da fila, histórico diário. |
 | **API** | Expõe tudo por HTTP para o simulador (integração) e para o painel do regulador. |
-| **Front-end** | Painel da fila com 30 dias, player no tempo e detalhe do paciente. |
+| **Simulador** | Faz o papel do sistema externo na demo: injeta o dataset dia a dia pelos mesmos casos de uso. |
+| **Front-end** | Painel do regulador: linha do tempo da fila, sugestões para aprovar/rejeitar e ficha do paciente. |
 | **Decisão compartilhada** | Motor secundário que aponta adesão, preferências e barreiras do paciente. |
 
 ## Princípios
@@ -34,12 +35,13 @@ prioridade com a evidência citada, e deixa a **decisão final com o médico reg
 
 | Parte | Situação |
 |---|---|
-| Extração por regras + LLM offline | ✅ na `main` |
-| Motor de priorização (SWALIS + score clínico + risco) | ✅ na `main` |
-| Serviço, banco do sistema e API | ✅ na `main` |
-| Motor secundário de decisão compartilhada | ✅ na `main` (ainda fora da API) |
+| Extração por regras + LLM offline (DeepSeek, já executada sobre os 2.671 campos de texto) | ✅ |
+| Motor de priorização (SWALIS + score clínico + risco) com justificativa comparativa | ✅ |
+| Serviço, banco do sistema e API REST paginada | ✅ |
+| Simulador do dataset (`SIMULADOR=1`) | ✅ |
+| Motor secundário de decisão compartilhada, exposto na API | ✅ |
+| Front-end integrado à API (sem dados mock) | ✅ |
 | Replay do dataset inteiro + verificador oficial | ✅ `RESULTADO: OK` |
-| Front-end | 🟡 funcionando com **dados mock**; integração com a API pendente |
 
 ## Navegação
 

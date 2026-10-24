@@ -35,16 +35,29 @@ Cada avaliação traz:
 - `nivel_atencao_maximo`: `critico`, `moderado`, `informativo` ou `nenhum`;
 - os itens, cada um com descrição médica, **conduta recomendada** e **trecho de evidência**.
 
-## Como roda hoje
+## Na API
+
+```
+GET /solicitacoes/{sid}/decisao-compartilhada
+```
+
+O serviço (`consultar_decisao_compartilhada`) monta a entrada do motor **só com o que o sistema já
+recebeu até hoje** — a solicitação, os eventos clínicos, as observações que chegaram como evento e os
+achados de LLM daquele paciente. Assim, a avaliação não "sabe o futuro" durante a simulação. A resposta
+traz `usouLlm` e `dataReferencia`.
+
+No front, aparece como o **card roxo no topo da ficha do paciente**, com o aviso de que é gerado com
+apoio de LLM e está sujeito a erros.
+
+## Em lote
 
 ```bash
 cd backend
 ../.venv/Scripts/python scripts/gerar_decisao_compartilhada.py
 ```
 
-Lê `database/ordovitae.sqlite3` (as tabelas brutas do dataset e, se existir, `achados_llm`), grava a
-tabela `decisao_compartilhada` no mesmo banco e exporta `frontend/src/data/decisao-compartilhada.json`
-para o modal do paciente.
+Avalia as 941 solicitações a partir de `database/ordovitae.sqlite3` (incluindo `achados_llm`), grava a
+tabela `decisao_compartilhada` no mesmo banco e exporta `frontend/src/data/decisao-compartilhada.json`.
+Serve para análise do dataset inteiro; o front usa a rota da API.
 
-> **Estado atual:** o motor secundário ainda **não está ligado ao serviço nem à API** — roda em lote
-> sobre o banco do dataset. Testes: `backend/tests/test_motor_secundario.py`.
+Testes: `backend/tests/test_motor_secundario.py`.

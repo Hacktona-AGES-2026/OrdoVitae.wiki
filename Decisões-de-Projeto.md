@@ -74,6 +74,31 @@ dataset. A sugestão guarda a evidência inteira (JSON) para a auditoria não de
 Adesão, preferências e barreiras do paciente são outra pergunta (o que conversar com ele), não a ordem
 da fila — por isso um módulo isolado, sem tocar no motor principal.
 
+**D17 · O simulador usa os mesmos casos de uso da integração real.**
+Só a origem dos dados é simulada (`SIMULADOR=1` lê o dataset dia a dia). O que a demo mostra é o que o
+sistema faria com dados chegando de verdade, e as rotas de simulação não existem sem a variável.
+
+**D18 · API REST com coleções sempre paginadas.**
+Decisões e simulação são `PATCH` sobre o recurso; integração devolve 201; nenhuma rota devolve a
+coleção inteira. A fila não traz dados do paciente — a ficha é buscada só para o que está na tela.
+
+**D19 · "Sem urgência" idêntico ao verificador oficial.**
+A trava da regra de ouro usa exatamente o critério do verificador, só com dados brutos e eventos
+tipados. Se usasse achados de LLM, um paciente poderia deixar de ser "sem urgência" para nós e continuar
+sendo para o verificador — e a trava não protegeria o oncológico.
+
+**D20 · LLM só redige; os fatos vêm do motor.**
+A justificativa gravada é sempre o template determinístico. A explicação exibida ao regulador pode ser
+redigida por LLM (DeepSeek), mas recebe só os fatos estruturados da sugestão, não pode citar referência
+que não esteja neles e cai no template em qualquer falha. O cálculo da prioridade nunca passa por LLM.
+
+**D21 · Justificativa comparativa.**
+"Por que subiu" não basta para decidir: a sugestão também diz quantos pacientes ele ultrapassa e qual
+parte do score faz a diferença com quem fica logo abaixo.
+
+**D22 · Decisão compartilhada sem vazar o futuro.**
+Na API, o motor secundário é calculado só com o que o sistema recebeu até o dia simulado.
+
 ## O que ficou de fora de propósito
 
 - Agenda de sala, preparo pré-operatório e cancelamentos (fora do escopo do desafio).
@@ -82,8 +107,9 @@ da fila — por isso um módulo isolado, sem tocar no motor principal.
 
 ## Pontos em aberto
 
-- O front-end ainda usa dados mock e regras próprias; falta consumir a API ([Front-end](Front-end)).
-- O motor secundário roda em lote e ainda não está na API ([Decisão Compartilhada](Decisão-Compartilhada)).
 - A penalidade de risco (D12) também se aplica a oncológicos, enquanto o FAQ do desafio diz que
   oncológicos não devem ser rebaixados — calibração a validar.
+- Os pesos do motor são parâmetros do protótipo e precisam de validação clínica.
 - O critério de "sem urgência clínica" vive em `servico/regras.py`; o lugar final é o motor.
+- Os bancos SQLite são binários versionados no git: alterações em branches diferentes não se mesclam
+  ([Banco de Dados](Banco-de-Dados)).

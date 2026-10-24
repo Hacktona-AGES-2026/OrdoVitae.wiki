@@ -11,6 +11,15 @@ Dataset do desafio: **100% sintético**, data de referência **23/10/2026**.
 
 O dicionário completo está em [`dicionario_dados.md`](../blob/main/dicionario_dados.md).
 
+Os CSVs também estão carregados em `database/ordovitae.sqlite3`, junto com o que foi derivado deles:
+
+| Tabela | Linhas | Origem |
+|---|---|---|
+| `fila_cirurgica`, `eventos_clinicos`, `procedimentos`, `referencias_swalis` | 941 · 1.490 · 23 · 5 | carga do dataset |
+| `extracoes_llm` | 2.671 campos | extração com LLM sobre os textos livres ([Extração de Achados](Extração-de-Achados#parte-2--llm-sobre-texto-livre-offline)) |
+| `achados_llm` | 827 | achados extraídos pelo LLM, por código |
+| `decisao_compartilhada` | 941 | motor secundário em lote ([Decisão Compartilhada](Decisão-Compartilhada)) |
+
 ## O que o dataset tem de errado — e o que fazemos
 
 O próprio desafio avisa que os defeitos são parte do problema. Números medidos no dataset:

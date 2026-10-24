@@ -45,9 +45,9 @@ nunca um oncológico.
 | # | Entregável | Como o OrdoVitae atende |
 |---|---|---|
 | 1 | Repositório público com README e `DECISOES.md` | Este repositório + esta wiki ([Decisões de Projeto](Decisões-de-Projeto)) |
-| 2 | Solução funcionando sobre o dataset completo | API + replay das 941 solicitações ([Como Rodar](Como-Rodar)) |
-| 3 | `fila_priorizada.csv` (`solicitacao_id, posicao, justificativa`) | `GET /fila/exportar.csv`, validado pelo verificador oficial |
-| 4 | Pitch de 5 minutos com demo e uma decisão difícil | — |
+| 2 | Solução funcionando sobre o dataset completo | API + simulador + painel, sobre as 941 solicitações ([Como Rodar](Como-Rodar)) |
+| 3 | `fila_priorizada.csv` (`solicitacao_id, posicao, justificativa`) | `GET /fila.csv`, validado pelo verificador oficial |
+| 4 | Pitch de 5 minutos com demo e uma decisão difícil | Slides e roteiro em `docs/apresentacao/` |
 
 ## Critérios de avaliação
 
